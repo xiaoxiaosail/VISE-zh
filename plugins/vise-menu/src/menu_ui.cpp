@@ -521,7 +521,7 @@ void draw_speedometer(ImDrawList* dl, float screen_w, float screen_h,
     const float num_x = snap_px(std::max(x0 + pad_x, unit_x - 8.0f * scale - num_sz.x));
 
     dl->AddText(bold_font, label_size, ImVec2(x0 + pad_x, snap_px(y0 + 10.0f * scale)),
-                IM_COL32(148, 163, 184, 180), "SPEED");
+                IM_COL32(148, 163, 184, 180), text_of("SPEED"));
 
     // Subtle Engine RPM pill (live GET_VEHICLE_ENVEFF_SCALE powertrain readout)
     if (has_rpm) {
@@ -658,7 +658,7 @@ void draw_telemetry_hud(ImDrawList* dl, float screen_w, float screen_h,
         ? bold_font->CalcTextSizeA(label_sz, FLT_MAX, 0.0f, protag_text.c_str())
         : ImVec2(0.0f, 0.0f);
     const ImVec2 zone_lbl_sz = has_zone
-        ? bold_font->CalcTextSizeA(label_sz, FLT_MAX, 0.0f, "AREA")
+        ? bold_font->CalcTextSizeA(label_sz, FLT_MAX, 0.0f, text_of("AREA"))
         : ImVec2(0.0f, 0.0f);
     const ImVec2 zone_val_sz = has_zone
         ? body_font->CalcTextSizeA(val_sz, FLT_MAX, 0.0f, zone_text.c_str())
@@ -667,9 +667,9 @@ void draw_telemetry_hud(ImDrawList* dl, float screen_w, float screen_h,
     const ImVec2 xyz_val_sz = body_font->CalcTextSizeA(val_sz, FLT_MAX, 0.0f, coords_buf);
     const ImVec2 hdg_lbl_sz = bold_font->CalcTextSizeA(label_sz, FLT_MAX, 0.0f, "HDG");
     const ImVec2 hdg_val_sz = bold_font->CalcTextSizeA(val_sz, FLT_MAX, 0.0f, compass_buf);
-    const ImVec2 clk_lbl_sz = bold_font->CalcTextSizeA(label_sz, FLT_MAX, 0.0f, "TIME");
+    const ImVec2 clk_lbl_sz = bold_font->CalcTextSizeA(label_sz, FLT_MAX, 0.0f, text_of("TIME"));
     const ImVec2 clk_val_sz = bold_font->CalcTextSizeA(val_sz, FLT_MAX, 0.0f, clock_buf);
-    const char* mode_pill_label = hud.freecam_active ? "FREECAM" : "NOCLIP";
+    const char* mode_pill_label = text_of(hud.freecam_active ? "FREECAM" : "NOCLIP");
     const ImVec2 nc_lbl_sz  = bold_font->CalcTextSizeA(label_sz, FLT_MAX, 0.0f, mode_pill_label);
     const ImVec2 fps_lbl_sz = bold_font->CalcTextSizeA(label_sz, FLT_MAX, 0.0f, "FPS");
     const ImVec2 fps_val_sz = bold_font->CalcTextSizeA(val_sz, FLT_MAX, 0.0f, fps_buf);
@@ -751,7 +751,7 @@ void draw_telemetry_hud(ImDrawList* dl, float screen_w, float screen_h,
     // 0b. Optional Live Leonida Zone / Area Name
     if (has_zone) {
         dl->AddText(bold_font, label_sz, ImVec2(snap_px(cx), snap_px(cy - zone_lbl_sz.y * 0.5f)),
-                    IM_COL32(148, 163, 184, 205), "AREA");
+                    IM_COL32(148, 163, 184, 205), text_of("AREA"));
         cx += zone_lbl_sz.x + inner_gap;
         dl->AddText(body_font, val_sz, ImVec2(snap_px(cx), snap_px(cy - zone_val_sz.y * 0.5f)),
                     IM_COL32(236, 242, 250, 248), zone_text.c_str());
@@ -780,7 +780,7 @@ void draw_telemetry_hud(ImDrawList* dl, float screen_w, float screen_h,
 
     // 2. In-Game Clock
     dl->AddText(bold_font, label_sz, ImVec2(snap_px(cx), snap_px(cy - clk_lbl_sz.y * 0.5f)),
-                IM_COL32(148, 163, 184, 205), "TIME");
+                IM_COL32(148, 163, 184, 205), text_of("TIME"));
     cx += clk_lbl_sz.x + inner_gap;
     dl->AddText(bold_font, val_sz, ImVec2(snap_px(cx), snap_px(cy - clk_val_sz.y * 0.5f)),
                 IM_COL32(242, 246, 252, 250), clock_buf);
