@@ -27,6 +27,7 @@ jobs:
           -DVISE_BUILD_MENU_PLUGIN=ON
           -DVISE_BUILD_VFS_PLUGIN=OFF
           -DVISE_BUILD_MNK_PLUGIN=OFF
+          -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
 
       - name: Build vise-menu.asi
         run: cmake --build build --config Release --target vise_menu_asi --parallel 4
@@ -60,6 +61,11 @@ jobs:
               print(f'found {tag} ({needle.hex()})')
 
           print('sha256:', hashlib.sha256(data).hexdigest())
+
+          # 必须静态链接 CRT（/MT），与官方发布一致；
+          # 否则目标机器缺少 VC++ 运行库时会加载失败。
+          assert b'VCRUNTIME140.dll' not in data, 'still links dynamic CRT (/MD), expected /MT'
+          print('runtime: static CRT (/MT) - no VC++ runtime dependency')
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
