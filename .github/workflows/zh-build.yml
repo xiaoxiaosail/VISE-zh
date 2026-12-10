@@ -1,0 +1,62 @@
+name: Build Chinese Menu
+
+# 只做一件事：编译带简体中文界面的 vise-menu.asi，并作为 artifact 提供下载。
+# 手动触发（Actions 页面 -> Run workflow），也可打 zh-* 标签自动触发。
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'zh-*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-asi:
+    runs-on: windows-2022
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+          -DVISE_BUILD_PLUGINS=ON
+          -DVISE_BUILD_MENU_PLUGIN=ON
+          -DVISE_BUILD_VFS_PLUGIN=OFF
+          -DVISE_BUILD_MNK_PLUGIN=OFF
+
+      - name: Build vise-menu.asi
+        run: cmake --build build --config Release --target vise_menu_asi --parallel 4
+
+      - name: Collect artifact and verify
+        shell: pwsh
+        run: |
+          $asi = Get-ChildItem -Path build -Recurse -Filter 'vise-menu.asi' -File | Select-Object -First 1
+          if (-not $asi) { throw 'vise-menu.asi not produced' }
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item $asi.FullName out/vise-menu.asi
+
+          Write-Host "Artifact: $($asi.FullName)"
+          Write-Host ("Size: {0:N0} bytes" -f $asi.Length)
+
+          # 校验中文确实编进去了：在二进制里找译表内的 UTF-8 字节序列
+          $bytes = [System.IO.File]::ReadAllBytes($asi.FullName)
+          $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+          $probes = @([char]0x4E0A + [char]0x5E1D + [char]0x6A21 + [char]0x5F0F,   # 上帝模式
+                      [char]0x65E0 + [char]0x9650 + [char]0x5F39 + [char]0x836F)   # 无限弹药
+          foreach ($p in $probes) {
+            if (-not $text.Contains($p)) { throw "translation missing in binary: $p" }
+            Write-Host "found: $p"
+          }
+          Get-FileHash out/vise-menu.asi -Algorithm SHA256 | Format-List
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vise-menu-zh
+          path: out/vise-menu.asi
+          if-no-files-found: error
+          retention-days: 30
