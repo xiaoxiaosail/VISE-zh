@@ -1130,11 +1130,15 @@ ImFont* load_first_font(ImGuiIO& io,
                         float size_px,
                         bool chinese = false) {
     ImFontConfig cfg{};
-    // CJK glyphs are dense; horizontal oversampling doubles atlas width for no
-    // visible gain, so it is disabled for Chinese.
-    cfg.OversampleH = chinese ? 1 : 2;
+    // 中文笔画密，横向过采样能显著减少细笔画丢失，恢复作者原本的 2。
+    cfg.OversampleH = 2;
     cfg.OversampleV = 1;
     cfg.PixelSnapH = true;
+    // 关键：MenuUi 的绘制字号 = 17 * clamp(screen_h/1080, .72, 1.35) * ui_scale，
+    // 最高到 ~32px。若字形只按 17px 栅格化，放大近 2 倍 + DX11 线性采样就会
+    // 发虚、带重影。这里按 2 倍密度栅格化（等效 34px 字形），任何绘制尺寸都是
+    // 缩小或等比，纹理过滤自然锐利。图集约 2MB，首帧开销仍可忽略。
+    cfg.RasterizerDensity = 2.0f;
 
     const ImWchar* ranges = chinese ? chinese_glyph_ranges(io) : kOverlayGlyphRanges;
 

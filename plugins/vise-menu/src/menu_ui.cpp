@@ -1911,8 +1911,8 @@ void MenuUi::render(ImDrawList* dl, float screen_w, float screen_h,
         const ImVec2 title_sz = f_title->CalcTextSizeA(title_size, FLT_MAX, 0.0f, title_str);
         const float title_x = snap_px(menu_x + (menu_w - title_sz.x) * 0.5f);
         const float title_y = snap_px(menu_y + (header_h - title_sz.y) * 0.5f - 1.0f);
-        dl->AddText(f_title, title_size, ImVec2(title_x + 2.0f, title_y + 2.0f), IM_COL32(0, 0, 0, 165), title_str);
-        dl->AddText(f_title, title_size, ImVec2(title_x + 1.0f, title_y + 1.0f), IM_COL32(0, 0, 0, 105), title_str);
+        // 中文笔画密：双层 2px/1px 投影会读成"重影"，改为单层 1px 硬阴影。
+        dl->AddText(f_title, title_size, ImVec2(title_x + 1.0f, title_y + 1.0f), IM_COL32(0, 0, 0, 190), title_str);
         dl->AddText(f_title, title_size, ImVec2(title_x, title_y), IM_COL32(255, 255, 255, 255), title_str);
 
         // -----------------------------------------------------------------
